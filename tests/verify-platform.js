@@ -10,8 +10,10 @@
  *     that renders it.
  *  4. Every literal internal route link (/path or /path#anchor) points to a
  *     real page file and, when an anchor is present, to an existing id there.
- *  5. Forms mail out to inntechclub@gmail.com with per-hub subjects; no
- *     fetch / XMLHttpRequest / API route in the form code path.
+ *  5. Forms mail out to inntechclub@gmail.com with per-hub subjects; the form
+ *     code path itself has no fetch / XMLHttpRequest. Wave 3A server route
+ *     handlers live only under src/app/api (no page.tsx) and are verified
+ *     separately by tests/verify-api-surface.js; UI wiring is Wave 3B.
  *  6. Marketplace sample products carry exactly one "Mẫu" badge per card.
  *  7. Next 16 hygiene: no useSearchParams, no deprecated <Image priority>.
  *  8. Exactly one <h1> per page (page + rendered components).
@@ -234,9 +236,59 @@ const routeDirs = fs
   .readdirSync(path.join(SRC, "app"), { withFileTypes: true })
   .filter((e) => e.isDirectory() && !e.name.startsWith("_"))
   .map((e) => e.name)
+  /* "/404" là cổng notFound() thuần (không render UI/metadata) — proxy trỏ
+     path lạ về đây để Next phục vụ not-found.tsx trong root layout. */
+  .filter((n) => n !== "404")
   .filter((n) => fs.existsSync(path.join(SRC, "app", n, "page.tsx")));
 
 const routeSet = new Set(["/", ...routeDirs.map((d) => `/${d}`)]);
+
+/* Wave 2 — new routes classification (deliberate, no loosening):
+   - /project-hub/[slug] is a dynamic page, so it is NOT part of the static
+     route set used for link/route checks. It still must keep one <h1>,
+     generateMetadata and generateStaticParams.
+   - sitemap/robots/OG image/ICS/RSS are metadata or route handlers, never
+     pages: they must not carry page.tsx nor an <h1>. */
+const detailPage = path.join(SRC, "app", "project-hub", "[slug]", "page.tsx");
+if (!fs.existsSync(detailPage)) {
+  warn("[routes] dynamic project detail page src/app/project-hub/[slug]/page.tsx missing");
+} else {
+  const detailSrc = fs.readFileSync(detailPage, "utf8");
+  const detailH1 = [...detailSrc.matchAll(/<h1[\s>]/g)].length;
+  if (detailH1 !== 1) {
+    warn(`[a11y] /project-hub/[slug]: expected exactly 1 <h1>, found ${detailH1}`);
+  }
+  if (!/generateMetadata/.test(detailSrc)) {
+    warn("[meta] /project-hub/[slug]: missing generateMetadata");
+  }
+  if (!/generateStaticParams/.test(detailSrc)) {
+    warn("[routes] /project-hub/[slug]: missing generateStaticParams");
+  }
+  if (routeSet.has("/project-hub/[slug]")) {
+    warn("[routes] /project-hub/[slug] must stay out of the static route set");
+  }
+  ok("[routes] /project-hub/[slug]: dynamic detail page classified separately");
+}
+
+const technicalRoutes = [
+  ["/sitemap.xml", "src/app/sitemap.ts"],
+  ["/robots.txt", "src/app/robots.ts"],
+  ["/opengraph-image", "src/app/opengraph-image.tsx"],
+  ["/opportunities.ics", "src/app/opportunities.ics/route.ts"],
+  ["/opportunities.xml", "src/app/opportunities.xml/route.ts"],
+];
+
+for (const [route, file] of technicalRoutes) {
+  if (!fs.existsSync(path.join(ROOT, file))) {
+    warn(`[routes] ${route}: missing ${file}`);
+    continue;
+  }
+  if (path.basename(file) === "page.tsx") {
+    warn(`[routes] ${route}: must not be a page.tsx route`);
+    continue;
+  }
+  ok(`[routes] ${route}: metadata/route handler, not a page (no h1 checks)`);
+}
 
 const anchorRe = /(?:href=|href:\s*)["'`](#[^"'`]+)["'`]/g;
 const linkRe = /(?:href=|href:\s*)["'`](\/[A-Za-z0-9\-/#]*)["'`]/g;
@@ -361,11 +413,18 @@ for (const file of codeFiles) {
   }
 }
 
+/* Wave 3A — API handlers are now part of the platform by design. The guard
+   below keeps them JSON-only (never a page/h1 route). Wave 3B rewired
+   RequestForm to POST /api/requests while keeping the mailto fallback. */
 const apiDir = path.join(SRC, "app", "api");
 if (fs.existsSync(apiDir)) {
-  warn("[form] src/app/api exists — server endpoints were added");
+  if (fs.existsSync(path.join(apiDir, "page.tsx"))) {
+    warn("[api] src/app/api must not contain page.tsx (handlers stay JSON-only)");
+  } else {
+    ok("[api] src/app/api exists with route handlers only (no page.tsx)");
+  }
 } else {
-  ok("[form] no src/app/api routes; forms are mailto-based");
+  warn("[api] src/app/api missing — Wave 3A API handlers expected");
 }
 
 for (const m of mailtos) {
@@ -398,7 +457,14 @@ ok(
   ].join(", ")}`
 );
 
-// RequestForm contract: every call site passes to=<club email> + a subject.
+// RequestForm contract: every call site passes to=<club email> + a subject,
+// plus the explicit kind/form pair approved for Wave 3B.
+const REQUEST_FORM_PAIRS = {
+  mentor: "mentor-request",
+  marketplace: "marketplace-request",
+  business: "business-contact",
+  library: "library-suggestion",
+};
 const requestFormFiles = codeFiles.filter((f) =>
   fs.readFileSync(f, "utf8").includes("<RequestForm")
 );
@@ -412,6 +478,8 @@ for (const file of requestFormFiles) {
     const props = m[1];
     const toMatch = props.match(/\bto=\{([^}]*)\}/);
     const subjectMatch = props.match(/\bsubject="([^"]*)"/);
+    const kindMatch = props.match(/\bkind="([^"]+)"/);
+    const formMatch = props.match(/\bform="([^"]+)"/);
     if (!toMatch) {
       warn(`[form] ${rel(file)}: RequestForm call missing required "to" prop`);
     } else {
@@ -425,10 +493,55 @@ for (const file of requestFormFiles) {
     if (!subjectMatch) {
       warn(`[form] ${rel(file)}: RequestForm call missing "subject" prop (per-hub subjects required)`);
     }
+    if (!kindMatch || !formMatch) {
+      warn(`[form] ${rel(file)}: RequestForm call missing explicit kind/form pair`);
+    } else if (REQUEST_FORM_PAIRS[kindMatch[1]] !== formMatch[1]) {
+      warn(
+        `[form] ${rel(file)}: RequestForm pair "${kindMatch[1]}/${formMatch[1]}" is not an approved mapping`,
+      );
+    }
   }
   if (calls) {
-    ok(`[form] ${rel(file)}: ${calls} RequestForm call(s) checked (to + subject contract)`);
+    ok(`[form] ${rel(file)}: ${calls} RequestForm call(s) checked (to + subject + kind/form)`);
   }
+}
+
+// Wave 3B transport contract: POST /api/requests, idempotency, consent,
+// honeypot, and a mailto fallback that is not the success path.
+const requestFormSrc = fs.readFileSync(
+  path.join(SRC, "components", "hub", "request-form.tsx"),
+  "utf8",
+);
+const requestFormChecks = [
+  ['POSTs /api/requests', /postJson<[^>]*>\(\s*"\/api\/requests"/],
+  ["sends Idempotency-Key via transport", /idempotencyKey:\s*resolved\.state\.key/],
+  ["consent checkbox", /name="consent"/],
+  ["honeypot website", /name="website"/],
+  ["builds allowlisted payload", /buildRequestPayload\(/],
+  ["keeps mailto fallback", /buildMailtoLink\(/],
+  ["renders fallback link", /href=\{mailto\}/],
+  ["aria-busy submit state", /aria-busy=\{submitting\}/],
+];
+for (const [label, pattern] of requestFormChecks) {
+  if (!pattern.test(requestFormSrc)) {
+    warn(`[form] request-form.tsx missing ${label}`);
+  }
+}
+const payloadSrc = fs.readFileSync(
+  path.join(SRC, "lib", "client", "payload.ts"),
+  "utf8",
+);
+if (!/mailto:\$\{to\}/.test(payloadSrc)) {
+  warn("[form] client payload helper must build the mailto fallback");
+}
+if (!/consent:\s*true/.test(requestFormSrc)) {
+  warn("[form] request-form.tsx must send consent:true only after the checkbox");
+}
+if (!/consentError/.test(requestFormSrc)) {
+  warn("[form] request-form.tsx must block submit until consent is checked");
+}
+if (problems.length === 0) {
+  ok("[form] RequestForm POSTs /api/requests with consent, honeypot, idempotency and mailto fallback");
 }
 
 /* ------------------------------------- 6. marketplace "Mẫu" badge duplication */
@@ -497,19 +610,28 @@ for (const file of codeFiles) {
 
 for (const route of routeSet) {
   const pf = pageForRoute(route);
-  const { files } = collectPagePool(pf);
-  let h1 = 0;
-  for (const f of files) {
-    const s = fs.readFileSync(f, "utf8");
-    h1 += [...s.matchAll(/<h1[\s>]/g)].length;
-  }
-  if (h1 !== 1) {
-    warn(`[a11y] ${route}: expected exactly 1 <h1>, found ${h1}`);
-  } else {
-    ok(`[a11y] ${route}: single <h1>`);
-  }
   const pfSrc = fs.readFileSync(pf, "utf8");
-  // "/" inherits root layout metadata; every hub page must define its own.
+  if (route === "/admin") {
+    /* /admin là trang redirect tĩnh, không render UI: kiểm tra đích thay vì h1. */
+    if (/redirect\(\s*"\/admin\/login"\s*\)/.test(pfSrc)) {
+      ok("[a11y] /admin: static redirect → /admin/login (no UI)");
+    } else {
+      warn('[a11y] /admin: expected redirect("/admin/login") instead of rendered UI');
+    }
+  } else {
+    const { files } = collectPagePool(pf);
+    let h1 = 0;
+    for (const f of files) {
+      const s = fs.readFileSync(f, "utf8");
+      h1 += [...s.matchAll(/<h1[\s>]/g)].length;
+    }
+    if (h1 !== 1) {
+      warn(`[a11y] ${route}: expected exactly 1 <h1>, found ${h1}`);
+    } else {
+      ok(`[a11y] ${route}: single <h1>`);
+    }
+  }
+  // "/" inherits root layout metadata; each other page must define its own.
   const metaSources =
     route === "/" ? [pfSrc, fs.readFileSync(path.join(SRC, "app", "layout.tsx"), "utf8")] : [pfSrc];
   const hasMeta = metaSources.some(

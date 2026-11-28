@@ -5,6 +5,7 @@ import HubHero from "@/components/hub/hub-hero";
 import SectionHeading from "@/components/hub/section-heading";
 import SubNav from "@/components/hub/sub-nav";
 import RequestForm from "@/components/hub/request-form";
+import SaveButton from "@/components/saved/save-button";
 import { ArrowUpRight } from "@/components/icons";
 import { getHub } from "@/data/hubs";
 import { buildHubMetadata } from "@/data/metadata";
@@ -25,6 +26,7 @@ export const metadata = buildHubMetadata({
   title: "Business Connect — Kết nối doanh nghiệp",
   description:
     "Doanh nghiệp, nhà tài trợ và trường đối tác kết nối với CLB để đặt hàng công nghệ, hợp tác đào tạo, tài trợ và tuyển dụng.",
+  path: "/business-connect",
 });
 
 const businessFields: FormField[] = [
@@ -166,10 +168,16 @@ export default function Page() {
                     </li>
                   ))}
                 </ul>
-                <a href="#lien-he" className={ui.cardAction}>
-                  Trao đổi với CLB
-                  <ArrowUpRight />
-                </a>
+                <div className={ui.cardFoot}>
+                  <a href="#lien-he" className={ui.cardAction}>
+                    Trao đổi với CLB
+                    <ArrowUpRight />
+                  </a>
+                  <SaveButton
+                    savedKey={`service:${service.id}`}
+                    label={service.title}
+                  />
+                </div>
               </article>
             ))}
           </div>
@@ -222,17 +230,25 @@ export default function Page() {
                   <span className={styles.caseResultLabel}>Thành tựu</span>
                   {caseStudy.result}
                 </p>
+                <div className={ui.cardFoot}>
+                  <SaveButton
+                    savedKey={`case:${caseStudy.id}`}
+                    label={caseStudy.project}
+                  />
+                </div>
               </article>
             ))}
           </div>
           <div className={styles.formBlock}>
             <RequestForm
+              kind="business"
+              form="business-contact"
               fields={businessFields}
               to={siteEmail}
               subject="[Business Connect] Yêu cầu hợp tác"
-              successMessage="Yêu cầu của bạn đã sẵn sàng gửi qua email. Cảm ơn bạn đã quan tâm hợp tác với INNTECH CLUB — CLB sẽ phản hồi trong thời gian sớm nhất."
+              successMessage="Đã ghi nhận yêu cầu hợp tác. Cảm ơn bạn đã quan tâm hợp tác với INNTECH CLUB — CLB sẽ phản hồi trong thời gian sớm nhất."
               submitLabel="Gửi yêu cầu hợp tác"
-              note="Dữ liệu không được lưu trên website — thông tin được gửi qua email và chỉ dùng để phản hồi yêu cầu của bạn."
+              note="Nếu chưa gửi được trực tuyến, bạn có thể dùng liên kết “Gửi qua email” để gửi tới inntechclub@gmail.com."
               aside={contactAside}
             />
           </div>

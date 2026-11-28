@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import logo from "@/assets/images/logo_inntech_transparent.png";
 import ScrollReveal from "@/components/scroll-reveal";
@@ -22,10 +23,33 @@ import {
   Users,
 } from "@/components/icons";
 import styles from "./page.module.css";
+import {
+  HOME_DESCRIPTION,
+  HOME_TITLE,
+  buildHubMetadata,
+} from "@/data/metadata";
+import { facebookUrl, siteEmail, sitePhone } from "@/data/site";
+import { siteOrigin } from "@/lib/site";
 
-const facebookUrl = "https://www.facebook.com/inntechclub";
-const email = "inntechclub@gmail.com";
-const phone = "0963 360 450";
+export const metadata: Metadata = {
+  ...buildHubMetadata({
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    path: "/",
+  }),
+  /* Giữ nguyên <title> gốc của layout, không lặp template. */
+  title: { absolute: HOME_TITLE },
+};
+
+const organizationJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "INNTECH CLUB",
+  url: siteOrigin,
+  email: siteEmail,
+  telephone: sitePhone,
+  sameAs: [facebookUrl],
+}).replace(/</g, "\\u003c");
 
 const stats = [
   {
@@ -367,6 +391,10 @@ export default function Home() {
   return (
     <div className={styles.page}>
       <ScrollReveal />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: organizationJsonLd }}
+      />
 
       <main id="main">
         <section className={styles.hero}>
@@ -957,7 +985,7 @@ export default function Home() {
                     Tham gia CLB
                     <ArrowUpRight className={styles.buttonIcon} />
                   </a>
-                  <a className={styles.buttonGhost} href={`mailto:${email}`}>
+                  <a className={styles.buttonGhost} href={`mailto:${siteEmail}`}>
                     Gửi email
                     <Mail className={styles.buttonIcon} />
                   </a>
@@ -982,7 +1010,7 @@ export default function Home() {
                   </span>
                   <div>
                     <span>Hotline</span>
-                    <a href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a>
+                    <a href={`tel:${sitePhone.replace(/\s/g, "")}`}>{sitePhone}</a>
                   </div>
                 </div>
                 <div className={styles.contactRow}>
@@ -991,7 +1019,7 @@ export default function Home() {
                   </span>
                   <div>
                     <span>Email</span>
-                    <a href={`mailto:${email}`}>{email}</a>
+                    <a href={`mailto:${siteEmail}`}>{siteEmail}</a>
                   </div>
                 </div>
                 <div className={styles.contactRow}>

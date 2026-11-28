@@ -24,11 +24,21 @@ for (const f of files) src[f] = fs.readFileSync(f, "utf8");
 
 const CONVENTION = new Set(["metadata", "viewport", "generateMetadata", "dynamic", "revalidate"]);
 
+/*
+ * Allowlist hẹp cho export chỉ được dùng bởi test (không dùng trong src):
+ * - isPurgeEligible: tests/unit/retention.test.ts khóa boundary 89/90/91 ngày
+ *   với SQL retention; xoá export sẽ làm mất regression test đó.
+ * Chỉ thêm entry khi có lý do tương đương; không nới rộng cho export khác.
+ */
+const TEST_ONLY_EXPORTS = new Set(["src/lib/server/retention.ts::isPurgeEligible"]);
+
 for (const f of files) {
   const s = src[f];
   for (const m of s.matchAll(/export\s+(?:const|function|type|interface)\s+(\w+)/g)) {
     const name = m[1];
     if (CONVENTION.has(name)) continue;
+    const rel = path.relative(ROOT, f).replace(/\\/g, "/");
+    if (TEST_ONLY_EXPORTS.has(`${rel}::${name}`)) continue;
     let externalUses = 0;
     for (const g of files) {
       if (g === f) continue;

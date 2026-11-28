@@ -8,6 +8,7 @@ import PromptCard from "@/components/hub/prompt-card";
 import SectionHeading from "@/components/hub/section-heading";
 import SubNav from "@/components/hub/sub-nav";
 import ScrollReveal from "@/components/scroll-reveal";
+import SaveButton from "@/components/saved/save-button";
 import { ArrowUpRight, Check } from "@/components/icons";
 import { getHub } from "@/data/hubs";
 import { buildHubMetadata } from "@/data/metadata";
@@ -30,6 +31,7 @@ export const metadata = buildHubMetadata({
   title: "Student Hub — Bộ công cụ cho sinh viên",
   description:
     "AI tools, study tools, mẫu CV, thư viện prompt và template dành cho sinh viên NTTU.",
+  path: "/student-hub",
 });
 
 function badgeClass(badge: string): string {
@@ -40,10 +42,12 @@ function ExternalCard({
   item,
   cardClass,
   actionLabel,
+  saveKey,
 }: {
   item: FilterItem;
   cardClass: string;
   actionLabel: string;
+  saveKey?: string | null;
 }) {
   const href = item.href;
   const isExternal = href ? /^https?:\/\//i.test(href) : false;
@@ -69,23 +73,28 @@ function ExternalCard({
           ))}
         </div>
       ) : null}
-      {href ? (
-        isExternal ? (
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={ui.cardAction}
-          >
-            <span>{actionLabel}</span>
-            <ArrowUpRight />
-          </a>
-        ) : (
-          <Link href={href} className={ui.cardAction}>
-            <span>{actionLabel}</span>
-            <ArrowUpRight />
-          </Link>
-        )
+      {href || saveKey ? (
+        <div className={ui.cardFoot}>
+          {href ? (
+            isExternal ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={ui.cardAction}
+              >
+                <span>{actionLabel}</span>
+                <ArrowUpRight />
+              </a>
+            ) : (
+              <Link href={href} className={ui.cardAction}>
+                <span>{actionLabel}</span>
+                <ArrowUpRight />
+              </Link>
+            )
+          ) : null}
+          {saveKey ? <SaveButton savedKey={saveKey} label={item.title} /> : null}
+        </div>
       ) : null}
     </article>
   );
@@ -117,6 +126,7 @@ export default function StudentHubPage() {
           />
           <FilterGrid
             items={aiTools}
+            saveKind="ai-tool"
             columns={3}
             searchable
             placeholder="Tìm công cụ AI..."
@@ -134,7 +144,12 @@ export default function StudentHubPage() {
             title="Study Tools — quản lý kiến thức và công việc"
             description="Các công cụ ghi chú, quản lý dự án, nghiên cứu và thiết kế hỗ trợ việc học hàng ngày."
           />
-          <FilterGrid items={studyTools} columns={4} searchable={false} />
+          <FilterGrid
+            items={studyTools}
+            columns={4}
+            searchable={false}
+            saveKind="study-tool"
+          />
         </div>
       </section>
 
@@ -164,6 +179,7 @@ export default function StudentHubPage() {
                   item={item}
                   cardClass={styles.cvCard}
                   actionLabel="Mở mẫu"
+                  saveKey={`cv-template:${item.id}`}
                 />
               ))}
               <p className={ui.note}>Hãy cá nhân hóa mẫu trước khi dùng.</p>
@@ -184,7 +200,11 @@ export default function StudentHubPage() {
           />
           <div className={styles.promptGrid} data-reveal-stagger>
             {prompts.map((prompt) => (
-              <PromptCard key={prompt.id} prompt={prompt} />
+              <PromptCard
+                key={prompt.id}
+                prompt={prompt}
+                savedKey={`prompt:${prompt.id}`}
+              />
             ))}
           </div>
           <p className={ui.note} style={{ marginTop: 18 }}>
@@ -207,6 +227,7 @@ export default function StudentHubPage() {
                 item={item}
                 cardClass={styles.templateCard}
                 actionLabel="Mở mẫu"
+                saveKey={`template:${item.id}`}
               />
             ))}
           </div>

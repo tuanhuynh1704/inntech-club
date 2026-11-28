@@ -1,0 +1,126 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--header-h));
+  padding: calc(var(--header-h) + 64px) 24px 96px;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(47, 107, 255, 0.12), transparent 55%),
+    radial-gradient(circle at 82% 0%, rgba(53, 199, 244, 0.14), transparent 48%),
+    var(--surface);
+  color: var(--ink);
+}
+
+.card {
+  width: min(640px, 100%);
+  padding: 56px 48px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--white);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--navy-900);
+  color: var(--cyan-300);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  line-height: 1;
+}
+
+.eyebrow {
+  margin-top: 24px;
+  color: var(--blue-600);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-top: 12px;
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem);
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.text {
+  margin: 16px auto 0;
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.primary {
+  background: var(--navy-900);
+  color: var(--white);
+}
+
+.primary:hover {
+  background: var(--blue-700);
+}
+
+.secondary {
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.secondary:hover {
+  border-color: var(--blue-500);
+  color: var(--blue-700);
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 40px 24px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .primary,
+  .secondary {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .secondary {
+    transition: none;
+  }
+}

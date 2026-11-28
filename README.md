@@ -13,7 +13,12 @@ Nền tảng website chính thức của **INNTECH CLUB** (Câu lạc bộ Công
 |-----------|-------|
 | **Nền tảng 10 hub** | Home (`/`), Student Hub (`/student-hub`), Learning Hub (`/learning-hub`), Opportunity Hub (`/opportunity-hub`), Project Hub (`/project-hub`), Mentor Hub (`/mentor-hub`), Tech Marketplace (`/marketplace`), Community (`/community`), Business Connect (`/business-connect`), About Inntech (`/about`) |
 | **Kho tài liệu (Google Drive)** | `/kho-tai-lieu` đọc **read-only** từ một thư mục Drive được chia sẻ công khai: duyệt theo môn/học kỳ, tìm kiếm **không dấu**, lọc theo loại, tải thêm theo trang, xem trước PDF/Docs/Slides/Sheets/video và tải xuống. Ba trạng thái `ok` / `unconfigured` / `error`; cache khoảng 5 phút |
-| **Kiến trúc tĩnh, không backend** | Không có `src/app/api`, database hay auth. Toàn bộ nội dung là static TypeScript trong `src/data/*.ts`; form gửi qua `mailto:` |
+| **Tìm kiếm toàn nền tảng** | Dialog combobox (`Ctrl/Cmd+K` hoặc `/` khi không focus ở ô nhập) tìm theo hub/tài liệu/cơ hội/dự án…, không dấu, điều hướng bằng bàn phím (`↑ ↓ Enter Esc`), mỗi kết quả có nút **Lưu** |
+| **Bộ sưu tập đã lưu** | `/da-luu` gom mục đã lưu trong `localStorage` (tối đa 100 mục, ≤64 KiB, khóa Drive giữ nguyên hoa/thường), hiển thị trạng thái tạm thời không tải được thay vì ẩn mục Drive |
+| **Lịch cơ hội & RSS** | `/opportunities.ics` (thêm vào lịch) và `/opportunities.xml` (RSS 2.0, tối đa **10 item mới nhất**, stable ordering khi trùng thời điểm) |
+| **SEO pack** | `sitemap.ts`, `robots.ts`, canonical/Open Graph, trang 404 đầy đủ chrome; HTML preview/dev và khu vực nội bộ luôn `noindex` |
+| **Khu vực quản trị** | `/admin/login`, `/admin/requests`, `/admin/applications`: allowlist route chính xác, shell không PII, session + CSRF, filter/cursor pagination, cập nhật trạng thái có version, xoá có xác nhận |
+| **Kiến trúc có API + database (tùy chọn cấu hình)** | Route Handlers trong `src/app/api` (yêu cầu, ứng tuyển, quản trị, job nội bộ) + Supabase/Resend khi được cấu hình; thiếu cấu hình trả `503 unconfigured` và form vẫn có fallback `mailto:` |
 | **Design system dùng chung** | `HubHero`, `SectionHeading`, `SubNav`, `CrossHubCta`, `RequestForm`… trong `src/components/hub/` giữ giao diện nhất quán giữa các hub |
 | **Màu thương hiệu từ logo** | Navy `#040a26`, Blue `#2f6bff`, Cyan `#35c7f4`, Violet `#7c86e8`, nền sáng `#f5f8ff` |
 | **Scrollbar tùy chỉnh** | Gradient thumb (blue → cyan), track nhẹ, hỗ trợ Firefox |
@@ -38,7 +43,7 @@ Nền tảng website chính thức của **INNTECH CLUB** (Câu lạc bộ Công
 | Images | `next/image` (`preload` cho logo hero, `loading="lazy"` cho footer) |
 | Data | Static TypeScript trong `src/data/*.ts`; Google Drive read-only qua `src/lib/drive.ts` (`use cache`, `cacheTag`, `cacheLife`) |
 | Analytics | `@vercel/analytics`, `@vercel/speed-insights` |
-| Lint/Test | ESLint (Next.js core-web-vitals); `npm run verify` chạy 4 script Node tự viết trong `tests/` |
+| Lint/Test | ESLint (Next.js core-web-vitals); `npm run verify` chạy 5 script Node tự viết trong `tests/` |
 | Deploy | Vercel — demo: [https://inntech-club.vercel.app/](https://inntech-club.vercel.app/) — **không** dùng `output: 'export'` hay `standalone` |
 
 ---
@@ -75,16 +80,23 @@ inntech-club/
 │   │   ├── metadata.ts               # Helper build metadata cho từng hub
 │   │   ├── types.ts
 │   │   ├── library.ts                # Kiểu dữ liệu + parse tên thư mục Drive
-│   │   ├── search-index.ts           # Search index toàn nền tảng (~1.000 dòng, chưa nối vào UI)
+│   │   ├── search-index.ts           # Search index toàn nền tảng (nối vào dialog tìm kiếm)
 │   │   └── *-hub.ts / about.ts …     # Nội dung từng hub
 │   ├── lib/
-│   │   └── drive.ts                  # Google Drive read-only: list, cache, 3 trạng thái
+│   │   ├── drive.ts                  # Google Drive read-only: list, cache, 3 trạng thái
+│   │   ├── search/                   # engine, normalize, shortcuts, search-entry-map
+│   │   ├── saved/                    # identity, storage, registry, drive-resolve
+│   │   ├── feed/                     # RSS builder + feed-selection (cap 10)
+│   │   ├── client/                   # api transport + payload helper (client-safe)
+│   │   └── server/                   # env, validation, admin, outbox, retention (server-only)
 │   └── assets/images/                # Logo
 ├── tests/
 │   ├── verify-platform.js            # CSS module, anchor, route, form, a11y tĩnh
 │   ├── verify-exports.js
 │   ├── verify-library.js
-│   └── verify-reveal.js              # Reveal toàn trang: token, IO, hero, failsafe
+│   ├── verify-reveal.js              # Reveal toàn trang: token, IO, hero, failsafe
+│   └── verify-api-surface.js         # API/DB/admin surface + client boundary
+├── tests/unit/*.test.ts              # Unit tests (payload, validation, auth, saved…) theo `npm test`
 ├── specs/inntech-platform-v1.md      # Đặc tả sản phẩm v1 (10 hub)
 ├── design/platform-hub-design.md     # Thiết kế giao diện
 ├── docs/
@@ -120,7 +132,7 @@ npm start
 # Lint
 npm run lint
 
-# Kiểm chứng tĩnh (4 script Node: platform, exports, library, reveal)
+# Kiểm chứng tĩnh (5 script Node: platform, exports, library, reveal, api-surface)
 npm run verify
 ```
 
@@ -147,27 +159,48 @@ GOOGLE_DRIVE_FOLDER_ID=
 
 > Lưu ý: `.env.example` hiện đang bị `.gitignore`, nên bản clone mới có thể không có file này — khi đó tạo `.env.local` với đúng 2 biến ở trên.
 
+### Biến môi trường API/DB/quản trị
+
+Tất cả đều **server-side** (không dùng tiền tố `NEXT_PUBLIC_`). Không commit giá trị thật; thiếu cấu hình thì API trả `503 unconfigured` và UI hiển thị thông điệp trung thực.
+
+| Biến | Vai trò |
+|------|---------|
+| `SUPABASE_URL` | URL project Supabase (origin `https://…`, không path/query) |
+| `SUPABASE_ANON_KEY` | Anon key dùng cho phía server khi cần |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key — **chỉ server**, dùng cho bảng nội bộ/outbox/retention |
+| `RESEND_API_KEY` | API key Resend để gửi email xác nhận/thông báo |
+| `RESEND_FROM` | Địa chỉ gửi đã xác minh trong Resend |
+| `ADMIN_NOTIFY_TO` | Hộp thư nhận thông báo nội bộ |
+| `CRON_SECRET` | Bearer cho `/api/internal/outbox/run` và `/api/internal/retention` |
+| `SITE_ORIGIN` | Origin production (`https://…`) dùng cho canonical, sitemap, RSS/ICS |
+| `APP_ORIGINS` | Danh sách origin được phép gọi API, phân tách bằng dấu phẩy (local/preview phải khai báo) |
+| `TRUSTED_PROXY` | Đặt `vercel` để đọc IP thật từ proxy của Vercel |
+| `SITE_ENV` | `production` / `preview` / `development`; quyết định `noindex` cho HTML |
+
+> Production bắt buộc `SITE_ORIGIN` https và `APP_ORIGINS` khớp origin thật; preview/dev không được phép dùng origin `http://localhost` nếu chưa khai báo trong `APP_ORIGINS`.
+
 ---
 
 ## Trạng Thái & Lộ Trình
 
 **Hiện tại**
 
-- **Demo trên Vercel**: [https://inntech-club.vercel.app/](https://inntech-club.vercel.app/) (repo không chứa cấu hình Vercel: không có `vercel.json` / `.vercel/project.json`).
-- **Chưa có backend/API/DB/auth**: toàn bộ nội dung tĩnh trong `src/data/*.ts`; form dùng `mailto:`. Hiện chưa kết nối được database.
+- **Demo trên Vercel**: [https://inntech-club.vercel.app/](https://inntech-club.vercel.app/).
+- **API/DB/auth đã có code nhưng chưa cấu hình production**: form yêu cầu/ứng tuyển gọi API khi có Supabase + Resend; thiếu cấu hình sẽ trả `503` và giữ dữ liệu đã nhập, kèm fallback `mailto:`. Không có credentials thật trong repo.
 - **Kho tài liệu** đã triển khai đầy đủ về code nhưng chưa có credentials Drive thật, nên đang ở trạng thái `unconfigured`.
+- **Code-complete ở mức demo (8 nhóm tính năng), chưa production**: tìm kiếm toàn nền tảng (`Ctrl/Cmd+K`, `/`), lưu cá nhân `/da-luu`, lịch `.ics` + RSS feed (cap 10), SEO pack (sitemap/robots/canonical/OG/404), project detail có kiểm soát published, form yêu cầu + ứng tuyển qua API, khu vực quản trị có allowlist, và khóa lưu Drive case-sensitive. Chưa có production verification đầy đủ với credentials/domain thật.
 - **Điều hướng**: ưu tiên phương án tốt nhất cho UI/UX; hiện Kho tài liệu là link **top-level** trong header (và mục nổi bật trong mobile drawer).
 
-**P0 — làm trước**
+**P0 — code-complete ở mức demo, chờ domain/credentials + final verification**
 
-1. **Khôi phục tìm kiếm toàn nền tảng** (phím tắt `Ctrl/Cmd+K`). `src/data/search-index.ts` đã tồn tại nhưng **chưa được nối vào UI**.
-2. **Lịch cơ hội** cho Opportunity Hub: mục “Sắp diễn ra”, đếm ngược và nút “Thêm vào lịch” (`.ics`).
-3. **SEO pack**: sitemap, robots, canonical, Open Graph, JSON-LD, trang 404 — **phụ thuộc việc chốt domain production**.
+1. **Tìm kiếm toàn nền tảng** — dialog combobox + shortcut, kết quả theo hub và nút Lưu.
+2. **Lịch cơ hội** — `/opportunities.ics` và mục “Sắp diễn ra” (đếm ngược theo `Asia/Ho_Chi_Minh`).
+3. **SEO pack** — sitemap, robots, canonical, Open Graph, 404; code-complete nhưng canonical/sitemap dùng `SITE_ORIGIN`, cần domain production + final verification trước khi deploy chính thức.
 
 **Production**
 
 - Tính năng production đầu tiên dự kiến: **Kho lưu trữ tài liệu** (`/kho-tai-lieu`).
-- **Chưa có thời hạn cụ thể** cho việc cung cấp credentials Google Drive và triển khai production.
+- **Chưa có thời hạn cụ thể** cho việc cung cấp credentials Google Drive/Supabase/Resend, `SITE_ORIGIN`/`APP_ORIGINS` thật và triển khai production.
 
 ---
 
@@ -230,7 +263,7 @@ Các hub khác có `SubNav` riêng; danh sách anchor của từng hub được 
 - **Reduced motion**: tắt toàn bộ animation/transition khi user bật `prefers-reduced-motion`
 - **Scroll padding**: `scroll-padding-top: calc(var(--header-h) + 88px)` (≈164px desktop, ≈156px khi `--header-h: 68px` ở mobile) tránh header che anchor
 - **Images**: `preload` cho logo hero, `loading="lazy"` cho footer logo, `alt` đầy đủ
-- **Rendering**: các hub render tĩnh tại build time; `/kho-tai-lieu` dùng Server Component + `use cache` (`cacheTag`/`cacheLife`, ~5 phút) để tránh gọi Drive mỗi request
+- **Rendering**: các hub render tĩnh tại build time; `/kho-tai-lieu` dùng Server Component + `use cache` (`cacheTag`/`cacheLife`, ~5 phút) để tránh gọi Drive mỗi request; section ứng tuyển `/community#ung-tuyen` đọc trạng thái campaign trong `<Suspense>` mỗi request
 
 ---
 

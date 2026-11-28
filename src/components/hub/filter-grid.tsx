@@ -12,6 +12,8 @@ type FilterGridProps = {
   emptyLabel?: string;
   columns?: 2 | 3 | 4;
   searchable?: boolean;
+  /** Kind cho canonical saved key (); server → client phải là string. */
+  saveKind?: string;
 };
 
 const ALL_CATEGORY = "Tất cả";
@@ -31,6 +33,7 @@ export default function FilterGrid({
   emptyLabel = "Không tìm thấy mục nào phù hợp.",
   columns = 3,
   searchable = true,
+  saveKind,
 }: FilterGridProps) {
   const [activeCategory, setActiveCategory] = useState<string>(ALL_CATEGORY);
   const [query, setQuery] = useState("");
@@ -130,7 +133,11 @@ export default function FilterGrid({
           reveal container (new cards must be visible immediately). */}
       <div ref={gridRef} className={gridClass} data-reveal-stagger>
         {filteredItems.map((item) => (
-          <HubCard key={item.id} item={item} />
+          <HubCard
+            key={item.id}
+            item={item}
+            saveKey={saveKind ? `${saveKind}:${item.id}` : undefined}
+          />
         ))}
       </div>
 

@@ -150,6 +150,13 @@
   height: 15px;
 }
 
+.videoActions {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
 /* ---------- Skill step list ---------- */
 .skillSteps {
   display: flex;

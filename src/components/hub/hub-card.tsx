@@ -1,14 +1,17 @@
 import Link from "next/link";
 import type { FilterItem } from "@/data/types";
 import { ArrowUpRight } from "@/components/icons";
+import SaveButton from "@/components/saved/save-button";
 import styles from "./hub-ui.module.css";
 
 type HubCardProps = {
   item: FilterItem;
   compact?: boolean;
+  /** Canonical saved key (`kind:id`) — bỏ trống nếu thẻ không lưu được. */
+  saveKey?: string | null;
 };
 
-export default function HubCard({ item, compact = false }: HubCardProps) {
+export default function HubCard({ item, compact = false, saveKey }: HubCardProps) {
   const href = item.href;
   const isExternal = href ? /^https?:\/\//i.test(href) : false;
   const actionLabel = isExternal ? "Mở công cụ" : "Xem chi tiết";
@@ -50,23 +53,28 @@ export default function HubCard({ item, compact = false }: HubCardProps) {
         ))}
       </div>
 
-      {href &&
-        (isExternal ? (
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.cardAction}
-          >
-            <span>{actionLabel}</span>
-            <ArrowUpRight />
-          </a>
-        ) : (
-          <Link href={href} className={styles.cardAction}>
-            <span>{actionLabel}</span>
-            <ArrowUpRight />
-          </Link>
-        ))}
+      {(href || saveKey) && (
+        <div className={styles.cardFoot}>
+          {href &&
+            (isExternal ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.cardAction}
+              >
+                <span>{actionLabel}</span>
+                <ArrowUpRight />
+              </a>
+            ) : (
+              <Link href={href} className={styles.cardAction}>
+                <span>{actionLabel}</span>
+                <ArrowUpRight />
+              </Link>
+            ))}
+          {saveKey ? <SaveButton savedKey={saveKey} label={item.title} /> : null}
+        </div>
+      )}
     </article>
   );
 }

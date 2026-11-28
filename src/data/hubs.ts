@@ -141,6 +141,7 @@ export const hubs: Hub[] = [
       { id: "challenge", label: "Challenge" },
       { id: "thanh-tich", label: "Thành tích" },
       { id: "tuyen-thanh-vien", label: "Tuyển thành viên" },
+      { id: "ung-tuyen", label: "Ứng tuyển" },
     ],
   },
   {

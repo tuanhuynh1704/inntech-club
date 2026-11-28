@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
+import { Suspense } from "react";
 import { ArrowUpRight } from "@/components/icons";
 import ScrollReveal from "@/components/scroll-reveal";
+import ApplicationSection from "./application-section";
 import CrossHubCta from "@/components/hub/cross-hub-cta";
 import FilterGrid from "@/components/hub/filter-grid";
 import HubHero from "@/components/hub/hub-hero";
@@ -10,6 +12,7 @@ import { getHub } from "@/data/hubs";
 import { buildHubMetadata } from "@/data/metadata";
 import {
   achievements,
+  applicationCampaignSlug,
   challenges,
   departments,
   leaders,
@@ -25,6 +28,7 @@ export const metadata = buildHubMetadata({
   title: "Community — Cộng đồng thành viên INNTECH",
   description:
     "Ban chủ nhiệm, 6 ban chuyên môn, hơn 50 thành viên đầu tiên, challenge, thành tích và thông tin tuyển thành viên INNTECH.",
+  path: "/community",
 });
 
 const stats: { value: string; label: string }[] = [
@@ -166,6 +170,7 @@ export default function Page() {
           </p>
           <FilterGrid
             items={challenges}
+            saveKind="challenge"
             columns={3}
             searchable={false}
             placeholder="Tìm thử thách..."
@@ -261,6 +266,30 @@ export default function Page() {
               {siteEmail}
             </a>
           </div>
+        </div>
+      </section>
+
+      <section
+        id="ung-tuyen"
+        className={`${ui.section} ${ui.sectionAnchor}`}
+        aria-label="Ứng tuyển"
+      >
+        <div className={ui.container}>
+          <SectionHeading
+            eyebrow="Ứng tuyển trực tuyến"
+            title="Ứng tuyển — nộp hồ sơ khi đợt tuyển mở"
+            description="Khi đợt tuyển đang mở, bạn có thể nộp hồ sơ trực tiếp tại đây. Trạng thái bên dưới được đọc từ hệ thống của CLB."
+          />
+
+          <Suspense
+            fallback={
+              <p className={ui.callout} role="status">
+                Đang kiểm tra trạng thái đợt ứng tuyển…
+              </p>
+            }
+          >
+            <ApplicationSection campaignSlug={applicationCampaignSlug} />
+          </Suspense>
         </div>
       </section>
 

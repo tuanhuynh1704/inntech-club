@@ -7,12 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "verify": "node tests/verify-platform.js && node tests/verify-exports.js && node tests/verify-library.js && node tests/verify-reveal.js"
+    "test": "node --experimental-strip-types --import ./tests/unit/register.mjs --test tests/unit/normalize.test.ts tests/unit/engine.test.ts tests/unit/identity.test.ts tests/unit/storage.test.ts tests/unit/url-safety.test.ts tests/unit/site.test.ts tests/unit/project-publication.test.ts tests/unit/opportunity-time.test.ts tests/unit/ics.test.ts tests/unit/rss.test.ts tests/unit/api-validation.test.ts tests/unit/api-errors.test.ts tests/unit/idempotency.test.ts tests/unit/auth-session.test.ts tests/unit/campaign.test.ts tests/unit/rate-limit.test.ts tests/unit/outbox.test.ts tests/unit/retention.test.ts tests/unit/payload.test.ts tests/unit/search-shortcuts.test.ts tests/unit/feed-selection.test.ts tests/unit/saved-drive.test.ts tests/unit/search-entry-map.test.ts",
+    "verify": "node tests/verify-all.js"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.0",
-    "next": "16.4.3",
+    "next": "^16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
@@ -22,7 +23,7 @@
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "^16.4.6",
     "typescript": "^5"
   }
 }

@@ -24,6 +24,7 @@ export const metadata = buildHubMetadata({
   title: "About INNTECH — Giới thiệu câu lạc bộ",
   description:
     "INNTECH CLUB — Câu lạc bộ Công nghệ và Sáng tạo của Trường Đại học Nguyễn Tất Thành, hoạt động dưới sự quản lý của NIIC và NIIE, từ 2025.",
+  path: "/about",
 });
 
 export default function Page() {

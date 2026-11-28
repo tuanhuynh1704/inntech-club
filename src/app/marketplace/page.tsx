@@ -26,6 +26,7 @@ export const metadata = buildHubMetadata({
   title: "Tech Marketplace — Sản phẩm công nghệ sinh viên",
   description:
     "Trưng bày sản phẩm thật của hệ sinh thái INNTECH và sản phẩm mẫu của sinh viên. Dịch vụ đặt hàng phát triển: liên hệ báo giá, không công bố giá trước.",
+  path: "/marketplace",
 });
 
 const cleanProducts = marketplaceProducts.map((item) =>
@@ -153,7 +154,11 @@ export default function Page() {
           </h3>
           <div className={styles.sampleGrid} data-reveal-stagger>
             {cleanProducts.map((product) => (
-              <HubCard key={product.id} item={product} />
+              <HubCard
+                key={product.id}
+                item={product}
+                saveKey={`product:${product.id}`}
+              />
             ))}
           </div>
         </div>
@@ -173,6 +178,7 @@ export default function Page() {
           <FilterGrid
             items={toolProducts}
             columns={3}
+            saveKind="product"
             placeholder="Tìm tool..."
             emptyLabel="Không tìm thấy tool phù hợp."
           />
@@ -193,6 +199,7 @@ export default function Page() {
           <FilterGrid
             items={appProducts}
             columns={3}
+            saveKind="product"
             placeholder="Tìm app..."
             emptyLabel="Không tìm thấy app phù hợp."
           />
@@ -213,6 +220,7 @@ export default function Page() {
           <FilterGrid
             items={gameProducts}
             columns={3}
+            saveKind="product"
             placeholder="Tìm game..."
             emptyLabel="Không tìm thấy game phù hợp."
           />
@@ -261,11 +269,13 @@ export default function Page() {
 
           <div className={styles.formBlock}>
             <RequestForm
+              kind="marketplace"
+              form="marketplace-request"
               fields={requestFields}
               to={siteEmail}
               subject="[Marketplace] Yêu cầu phát triển sản phẩm"
-              successMessage="Cảm ơn bạn! Yêu cầu của bạn đã được chuyển qua ứng dụng email. CLB sẽ xem xét và liên hệ lại trong thời gian sớm nhất."
-              note="Biểu mẫu không lưu trữ dữ liệu trên máy chủ; nội dung được gửi trực tiếp qua ứng dụng email của bạn đến inntechclub@gmail.com."
+              successMessage="Cảm ơn bạn! Yêu cầu đã được ghi nhận. CLB sẽ xem xét và liên hệ lại trong thời gian sớm nhất."
+              note="Nếu chưa gửi được trực tuyến, bạn có thể dùng liên kết “Gửi qua email” để gửi tới inntechclub@gmail.com."
             />
           </div>
         </div>

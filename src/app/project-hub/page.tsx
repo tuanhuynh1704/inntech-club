@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
+import Link from "next/link";
 
 import ScrollReveal from "@/components/scroll-reveal";
+import SaveButton from "@/components/saved/save-button";
 import CrossHubCta from "@/components/hub/cross-hub-cta";
 import HubHero from "@/components/hub/hub-hero";
 import SectionHeading from "@/components/hub/section-heading";
@@ -9,6 +11,7 @@ import { ArrowUpRight } from "@/components/icons";
 import { awards, openRoles, projects, teams } from "@/data/project-hub";
 import { getHub } from "@/data/hubs";
 import { buildHubMetadata } from "@/data/metadata";
+import { getProjectPublication } from "@/data/project-publication";
 import { siteEmail } from "@/data/site";
 import ui from "@/components/hub/hub-ui.module.css";
 import styles from "./page.module.css";
@@ -23,6 +26,7 @@ export const metadata = buildHubMetadata({
   title: "Project Hub — Không gian dự án INNTECH",
   description:
     "PROJECT HUB — 7 dự án hệ sinh thái INNTECH, hồ sơ đội ngũ, thành tích 2026 và bảng tìm cộng sự (mẫu).",
+  path: "/project-hub",
 });
 
 function teamMonogram(name: string): string {
@@ -63,7 +67,14 @@ export default function Page() {
             description="Các dự án trong hệ sinh thái CLB, theo hồ sơ dự án THONGTIN (§7) và MOTA (dấu ấn nổi bật). Nhu cầu cộng sự là thông tin mẫu, đang được cập nhật."
           />
           <div className={styles.projectGrid} data-reveal-stagger>
-            {projects.map((project) => (
+            {projects.map((project) => {
+              const publication = getProjectPublication(project.id);
+              const isPublished = publication?.publication === "published";
+              const detailHref =
+                isPublished && publication
+                  ? `/project-hub/${publication.slug}`
+                  : null;
+              return (
               <article key={project.id} className={styles.projectCard}>
                 <div
                   className={styles.projectArt}
@@ -81,7 +92,18 @@ export default function Page() {
                 </div>
                 <div className={styles.projectBody}>
                   <div>
-                    <h3 className={styles.projectName}>{project.name}</h3>
+                    <h3 className={styles.projectName}>
+                      {detailHref ? (
+                        <Link
+                          href={detailHref}
+                          className={styles.projectNameLink}
+                        >
+                          {project.name}
+                        </Link>
+                      ) : (
+                        project.name
+                      )}
+                    </h3>
                     <p className={styles.projectField}>{project.field}</p>
                   </div>
                   <p className={styles.projectDesc}>{project.description}</p>
@@ -125,9 +147,26 @@ export default function Page() {
                       </div>
                     ) : null}
                   </div>
+                  <div className={ui.cardFoot}>
+                    {detailHref ? (
+                      <Link href={detailHref} className={ui.cardAction}>
+                        Xem chi tiết
+                        <ArrowUpRight aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <span className={styles.projectStatus}>
+                        Đang cập nhật
+                      </span>
+                    )}
+                    <SaveButton
+                      savedKey={`project:${project.id}`}
+                      label={project.name}
+                    />
+                  </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

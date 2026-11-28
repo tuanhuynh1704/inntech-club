@@ -6,13 +6,15 @@
  *     anywhere in src.
  *  2. `src/lib/drive.ts` is read-only (files.list only), never throws,
  *     and uses the Cache Components APIs (`use cache` + cacheTag + cacheLife).
- *  3. No route handler under src/app/api.
+ *  3. No library/Drive route handler: the shared Wave 3A handlers under
+ *     src/app/api must never serve Drive data or read Drive env vars.
  *  4. The page exports static metadata, has exactly one <h1> in its import
  *     tree, and keeps `fetch(` / `mailto:` out of page.tsx.
  *  5. Every local hub section id has a matching DOM id in the page or the
  *     browser component (SubNav anchors resolve).
  *  6. No useSearchParams in the new route.
- *  7. `fetch(` appears only in src/lib/drive.ts inside src.
+ *  7. `fetch(` appears only in server modules (src/lib/drive.ts and
+ *     src/lib/server/*), never in the library page/browser.
  *  8. Download URLs are type-aware (Google-native export / usercontent
  *     confirm=t), the #xem-truoc anchor lives in page.tsx (all statuses),
  *     and truncated vs failedFolders stay separate.
@@ -164,12 +166,23 @@ if (throwsOutsideCatch) {
   ok("[drive] getLibrarySnapshot does not throw");
 }
 
-/* ------------------------------------------------- 3. no route handlers */
+/* ------------------------------------- 3. no library/Drive API handler */
 
-if (fs.existsSync(path.join(SRC, "app", "api"))) {
-  warn("[api] src/app/api exists — no route handler is allowed for this feature");
+/* Wave 3A adds shared API handlers; the library feature must still have no
+   endpoint of its own and no Drive access outside src/lib/drive.ts. */
+const API_DIR = path.join(SRC, "app", "api");
+const apiCodeFiles = fs.existsSync(API_DIR)
+  ? walk(API_DIR).filter((f) => /\.(ts|tsx)$/.test(f))
+  : [];
+const driveApiHits = apiCodeFiles.filter((f) =>
+  /GOOGLE_DRIVE|lib\/drive|kho-tai-lieu/.test(read(f)),
+);
+if (driveApiHits.length) {
+  warn(
+    `[api] Drive/library references inside API routes: ${driveApiHits.map(rel).join(", ")} (library stays page-only)`,
+  );
 } else {
-  ok("[api] no src/app/api route handlers");
+  ok("[api] no API route serves library/Drive data");
 }
 
 /* ------------------------------------- 4. metadata, single h1, no fetch/mailto */
@@ -291,14 +304,30 @@ if (!problems.some((p) => p.startsWith("[next16]"))) {
   ok("[next16] no useSearchParams in the new route");
 }
 
-/* --------------------------------------------- 7. fetch only in drive.ts */
+/* ------------------------------- 7. fetch only in server modules */
 
+/* Drive reads: src/lib/drive.ts only. Wave 3A adds other server-side fetch
+   (Supabase REST, Resend) under src/lib/server — still unreachable from the
+   client, which the Wave 3A boundary guard verifies separately. Wave 3B adds
+   the client transport under src/lib/client — the single client fetch layer,
+   imported by forms/components (never a raw fetch in components). */
+const SERVER_LIB_PREFIX = path.join(SRC, "lib", "server") + path.sep;
+const CLIENT_LIB_PREFIX = path.join(SRC, "lib", "client") + path.sep;
 const fetchFiles = codeFiles.filter((f) => /\bfetch\s*\(/.test(read(f)));
-const illegalFetch = fetchFiles.filter((f) => f !== DRIVE_FILE);
+const illegalFetch = fetchFiles.filter(
+  (f) =>
+    f !== DRIVE_FILE &&
+    !f.startsWith(SERVER_LIB_PREFIX) &&
+    !f.startsWith(CLIENT_LIB_PREFIX),
+);
 if (illegalFetch.length) {
-  warn(`[arch] fetch( found outside src/lib/drive.ts: ${illegalFetch.map(rel).join(", ")}`);
+  warn(
+    `[arch] fetch( found outside server/client modules (src/lib/drive.ts, src/lib/server/*, src/lib/client/*): ${illegalFetch.map(rel).join(", ")}`,
+  );
 } else {
-  ok("[arch] fetch( appears only in src/lib/drive.ts");
+  ok(
+    "[arch] fetch( appears only in src/lib/drive.ts, src/lib/server/* and src/lib/client/*",
+  );
 }
 
 /* ------------------------------------ 8. file-type preview/download wiring */

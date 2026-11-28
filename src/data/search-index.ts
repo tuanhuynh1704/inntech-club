@@ -45,16 +45,7 @@ import {
 } from "./business-connect";
 import { values, timeline, publications, aboutStats } from "./about";
 
-export function normalizeVietnamese(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-}
+export { normalizeVietnamese } from "@/lib/search/normalize";
 
 const truncate = (value: string, max = 160): string =>
   value.length <= max ? value : `${value.slice(0, max - 1).trimEnd()}…`;

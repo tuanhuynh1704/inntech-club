@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import logo from "@/assets/images/logo_inntech_transparent.png";
 import { hubs } from "@/data/hubs";
 import { facebookUrl } from "@/data/site";
-import { ArrowUpRight, BookOpen, ChevronDown, Menu, Search, X } from "./icons";
+import { ArrowUpRight, BookOpen, ChevronDown, Menu, X } from "./icons";
+import SearchTrigger from "./search/search-trigger";
 import styles from "./site-header.module.css";
 
 const productHubIds = [
@@ -26,6 +27,7 @@ const directLinks = [
   { label: "Community", href: "/community" },
   { label: "Doanh nghiệp", href: "/business-connect" },
   { label: "Về CLB", href: "/about" },
+  { label: "Đã lưu", href: "/da-luu" },
 ];
 
 export default function SiteHeader() {
@@ -245,6 +247,7 @@ export default function SiteHeader() {
                   href={link.href}
                   className={`${styles.navLink} ${active ? styles.active : ""}`}
                   aria-current={active ? "page" : undefined}
+                  prefetch={link.href === "/da-luu" ? false : undefined}
                 >
                   {link.label}
                 </Link>
@@ -253,13 +256,10 @@ export default function SiteHeader() {
           </nav>
 
           <div className={styles.actions}>
-            <Link
+            <SearchTrigger
               className={styles.iconButton}
-              href="/#hubs"
-              aria-label="Xem danh sách hub"
-            >
-              <Search className={styles.iconButtonIcon} />
-            </Link>
+              iconClassName={styles.iconButtonIcon}
+            />
 
             <a
               className={styles.cta}
@@ -317,6 +317,23 @@ export default function SiteHeader() {
                 <span className={styles.drawerName}>Kho tài liệu</span>
                 <span className={styles.drawerTagline}>
                   Tài liệu học tập từ Google Drive
+                </span>
+              </span>
+            </Link>
+
+            <Link
+              href="/da-luu"
+              className={`${styles.drawerLink} ${
+                pathname === "/da-luu" ? styles.active : ""
+              }`}
+              aria-current={pathname === "/da-luu" ? "page" : undefined}
+              prefetch={false}
+              onClick={() => setDrawerOpen(false)}
+            >
+              <span className={styles.drawerText}>
+                <span className={styles.drawerName}>Đã lưu</span>
+                <span className={styles.drawerTagline}>
+                  Mục bạn đã lưu trên trình duyệt này
                 </span>
               </span>
             </Link>

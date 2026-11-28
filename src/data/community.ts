@@ -1,5 +1,11 @@
 import type { FilterItem } from "./types";
 
+/**
+ * Slug đợt tuyển đang cấu hình trên server (bảng campaigns).
+ * Không phải fixture test: fixture chỉ nằm trong seed.test.sql / tests.
+ */
+export const applicationCampaignSlug = "tuyen-thanh-vien-2026";
+
 export const leaders: {
   name: string;
   role: string;

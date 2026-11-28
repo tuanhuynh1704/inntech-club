@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/icons";
 import ScrollReveal from "@/components/scroll-reveal";
+import SaveButton from "@/components/saved/save-button";
 import CrossHubCta from "@/components/hub/cross-hub-cta";
 import FilterGrid from "@/components/hub/filter-grid";
 import HubHero from "@/components/hub/hub-hero";
@@ -25,6 +26,7 @@ export const metadata = buildHubMetadata({
   title: "Learning Hub — Kho học liệu và lộ trình",
   description:
     "Kho học liệu trực tuyến, slide workshop, kênh video, 6 nhóm kỹ năng và 4 lộ trình học cho sinh viên INNTECH CLB — từ MDN, freeCodeCamp, roadmap.sh, Google AI, Coursera, Figma Learn, Harvard CS50.",
+  path: "/learning-hub",
 });
 
 function hostnameOf(url?: string): string {
@@ -66,6 +68,7 @@ export default function Page() {
               items={documents}
               columns={3}
               searchable
+              saveKind="document"
               placeholder="Tìm tài liệu, chủ đề..."
             />
             <Link href="/kho-tai-lieu" className={styles.pathCta}>
@@ -114,19 +117,22 @@ export default function Page() {
                     </div>
                   ) : null}
                   {slide.meta ? <div className={ui.cardMeta}>{slide.meta}</div> : null}
-                  {slide.href ? (
-                    <a
-                      href={slide.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={ui.cardAction}
-                    >
-                      <span>Mở thư viện mẫu</span>
-                      <ArrowUpRight />
-                    </a>
-                  ) : (
-                    <p className={ui.note}>File slide đang được chuẩn hóa, chưa có liên kết tải về.</p>
-                  )}
+                  <div className={ui.cardFoot}>
+                    {slide.href ? (
+                      <a
+                        href={slide.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={ui.cardAction}
+                      >
+                        <span>Mở thư viện mẫu</span>
+                        <ArrowUpRight />
+                      </a>
+                    ) : (
+                      <p className={ui.note}>File slide đang được chuẩn hóa, chưa có liên kết tải về.</p>
+                    )}
+                    <SaveButton savedKey={`slide:${slide.id}`} label={slide.title} />
+                  </div>
                 </article>
               ))}
             </div>
@@ -159,17 +165,20 @@ export default function Page() {
                       <span className={styles.videoSource}>
                         {hostnameOf(video.href) || video.meta}
                       </span>
-                      {video.href ? (
-                        <a
-                          href={video.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.videoLink}
-                        >
-                          Mở kênh
-                          <ArrowUpRight />
-                        </a>
-                      ) : null}
+                      <span className={styles.videoActions}>
+                        {video.href ? (
+                          <a
+                            href={video.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.videoLink}
+                          >
+                            Mở kênh
+                            <ArrowUpRight />
+                          </a>
+                        ) : null}
+                        <SaveButton savedKey={`video:${video.id}`} label={video.title} />
+                      </span>
                     </div>
                   </div>
                 </article>
@@ -204,6 +213,9 @@ export default function Page() {
                       </li>
                     ))}
                   </ol>
+                  <div className={ui.cardFoot}>
+                    <SaveButton savedKey={`skill:${group.id}`} label={group.title} />
+                  </div>
                 </article>
               ))}
             </div>
@@ -243,6 +255,9 @@ export default function Page() {
                     <strong>Đầu ra: </strong>
                     {path.outcome}
                   </p>
+                  <div className={ui.cardFoot}>
+                    <SaveButton savedKey={`path:${path.id}`} label={path.title} />
+                  </div>
                 </article>
               ))}
             </div>

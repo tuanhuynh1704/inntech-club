@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import ScrollReveal from "@/components/scroll-reveal";
+import SaveButton from "@/components/saved/save-button";
 import CrossHubCta from "@/components/hub/cross-hub-cta";
 import HubHero from "@/components/hub/hub-hero";
 import RequestForm from "@/components/hub/request-form";
@@ -33,6 +34,7 @@ export const metadata = buildHubMetadata({
   title: "Mentor Hub — Mạng lưới mentor INNTECH",
   description:
     "MENTOR HUB — kết nối sinh viên với mentor đồng hành dự án: hồ sơ 5 mentor, quy trình mentoring 4 bước và form yêu cầu mentoring.",
+  path: "/mentor-hub",
 });
 
 export default function Page() {
@@ -96,6 +98,12 @@ export default function Page() {
                   </div>
                 </div>
                 <p className={styles.mentorNote}>{mentor.note}</p>
+                <div className={ui.cardFoot}>
+                  <SaveButton
+                    savedKey={`mentor:${mentor.id}`}
+                    label={mentor.name}
+                  />
+                </div>
               </article>
             ))}
           </div>
@@ -135,12 +143,14 @@ export default function Page() {
           />
           <div className={styles.formWrap}>
             <RequestForm
+              kind="mentor"
+              form="mentor-request"
               fields={mentorFields}
               to={siteEmail}
               subject="[Mentor Hub] Yêu cầu mentoring"
-              successMessage="Đã tạo email yêu cầu mentoring. Nếu ứng dụng mail không mở, hãy gửi tới inntechclub@gmail.com."
-              submitLabel="Mở email gửi yêu cầu"
-              note="Biểu mẫu không lưu dữ liệu; email sẽ mở trong ứng dụng mail của bạn."
+              successMessage="Đã gửi yêu cầu mentoring."
+              submitLabel="Gửi yêu cầu mentoring"
+              note="Nếu chưa gửi được trực tuyến, bạn có thể dùng liên kết “Gửi qua email” để gửi tới inntechclub@gmail.com."
               aside={
                 <div className={ui.asideCard}>
                   <h3 className={styles.asideTitle}>Quy trình phản hồi</h3>

@@ -21,6 +21,7 @@ const communityLinks = [
   { label: "Community", href: "/community" },
   { label: "Doanh nghiệp", href: "/business-connect" },
   { label: "Về CLB", href: "/about" },
+  { label: "Đã lưu", href: "/da-luu" },
 ];
 
 export default function SiteFooter() {

@@ -86,6 +86,7 @@ export const metadata = buildHubMetadata({
   title: "Kho tài liệu học tập — Google Drive",
   description:
     "Kho tài liệu học tập của INNTECH CLUB kết nối Google Drive: duyệt theo môn học và học kỳ, tìm kiếm tài liệu, xem trước PDF/slide/tài liệu/video ngay trên web, tải xuống hoặc mở trong Drive.",
+  path: "/kho-tai-lieu",
 });
 
 async function LibraryData() {
@@ -166,12 +167,14 @@ export default function Page() {
           />
           <div className={styles.formPanel}>
             <RequestForm
+              kind="library"
+              form="library-suggestion"
               fields={requestFields}
               to={siteEmail}
               subject="Đề xuất tài liệu — Kho tài liệu INNTECH"
-              successMessage="Đã mở ứng dụng email với nội dung đề xuất. Cảm ơn bạn đã đóng góp cho kho tài liệu của CLB!"
+              successMessage="Đã ghi nhận đề xuất tài liệu. Cảm ơn bạn đã đóng góp cho kho tài liệu của CLB!"
               submitLabel="Gửi đề xuất"
-              note="Biểu mẫu mở ứng dụng email của bạn và gửi tới hộp thư CLB. Website không lưu dữ liệu biểu mẫu."
+              note="Nếu chưa gửi được trực tuyến, bạn có thể dùng liên kết “Gửi qua email” để gửi tới inntechclub@gmail.com."
               aside={
                 <div className={styles.formAside}>
                   <h3 className={styles.formAsideTitle}>Trước khi gửi</h3>

@@ -1,6 +1,9 @@
 import type { CSSProperties } from "react";
+import { connection } from "next/server";
 import { ArrowUpRight } from "@/components/icons";
 import ScrollReveal from "@/components/scroll-reveal";
+import SaveButton from "@/components/saved/save-button";
+import OpportunityClock from "@/components/opportunity/opportunity-clock";
 import CrossHubCta from "@/components/hub/cross-hub-cta";
 import HubHero from "@/components/hub/hub-hero";
 import SectionHeading from "@/components/hub/section-heading";
@@ -14,11 +17,17 @@ import {
   scholarships,
 } from "@/data/opportunity-hub";
 import type { OpportunityItem } from "@/data/opportunity-hub";
+import { getCalendarItems } from "@/lib/calendar/calendar-items";
+import { requestNow } from "@/lib/calendar/server-now";
 import { buildHubMetadata } from "@/data/metadata";
 import ui from "@/components/hub/hub-ui.module.css";
 import styles from "./page.module.css";
 
 const hub = getHub("opportunity-hub")!;
+
+/* Lịch "Sắp diễn ra" phụ thuộc thời điểm request: cho phép route block
+   thay vì prerender tĩnh (Cache Components). */
+export const instant = false;
 
 const FANPAGE_URL = "https://www.facebook.com/inntechclub";
 
@@ -26,6 +35,7 @@ export const metadata = buildHubMetadata({
   title: "Opportunity Hub — Sự kiện, cuộc thi, học bổng và việc làm",
   description:
     "Sự kiện, cuộc thi, hackathon của INNTECH CLB; học bổng và việc làm cho sinh viên NTTU. Dữ liệu học bổng/việc làm đang ở giai đoạn demo, gắn nhãn Mẫu.",
+  path: "/opportunity-hub",
 });
 
 function statusLabel(status: OpportunityItem["status"]): string {
@@ -34,7 +44,11 @@ function statusLabel(status: OpportunityItem["status"]): string {
   return "Mẫu";
 }
 
-export default function Page() {
+export default async function Page() {
+  /* Route động: "Sắp diễn ra" phải tính theo thời điểm request. */
+  await connection();
+  const initialNow = requestNow();
+
   return (
     <main
       id="main"
@@ -91,6 +105,26 @@ export default function Page() {
         </div>
       </div>
 
+      {/* Lịch cơ hội — chỉ các mốc có ngày giờ xác nhận */}
+      <section
+        id="sap-dien-ra"
+        className={`${ui.section} ${ui.sectionAnchor} ${ui.sectionTint}`}
+      >
+        <div className={ui.container}>
+          <SectionHeading
+            eyebrow="Lịch cơ hội"
+            title="Sắp diễn ra"
+            description="Các mốc thời gian đã có ngày giờ xác nhận. Mỗi mục tải được file .ics để thêm vào lịch cá nhân."
+          />
+          <div className={styles.sectionBody}>
+            <OpportunityClock
+              initialNow={initialNow}
+              items={getCalendarItems()}
+            />
+          </div>
+        </div>
+      </section>
+
       {/* 7.2 — Sự kiện */}
       <section id="su-kien" className={`${ui.section} ${ui.sectionAnchor}`}>
         <div className={ui.container}>
@@ -127,17 +161,20 @@ export default function Page() {
                         ))}
                       </div>
                     ) : null}
-                    {event.href ? (
-                      <a
-                        href={event.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.textLink}
-                      >
-                        Xem trên fanpage
-                        <ArrowUpRight />
-                      </a>
-                    ) : null}
+                    <div className={ui.cardFoot}>
+                      {event.href ? (
+                        <a
+                          href={event.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.textLink}
+                        >
+                          Xem trên fanpage
+                          <ArrowUpRight />
+                        </a>
+                      ) : null}
+                      <SaveButton savedKey={`event:${event.id}`} label={event.title} />
+                    </div>
                   </div>
                 </article>
               ))}
@@ -188,17 +225,23 @@ export default function Page() {
                       ))}
                     </div>
                   ) : null}
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={ui.cardAction}
-                    >
-                      <span>Xem nguồn</span>
-                      <ArrowUpRight />
-                    </a>
-                  ) : null}
+                  <div className={ui.cardFoot}>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={ui.cardAction}
+                      >
+                        <span>Xem nguồn</span>
+                        <ArrowUpRight />
+                      </a>
+                    ) : null}
+                    <SaveButton
+                      savedKey={`competition:${item.id}`}
+                      label={item.title}
+                    />
+                  </div>
                 </article>
               ))}
             </div>
@@ -251,17 +294,23 @@ export default function Page() {
                         ))}
                       </div>
                     ) : null}
-                    <a
-                      href={item.href ?? FANPAGE_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={ui.cardAction}
-                    >
-                      <span>
-                        {item.href ? "Xem nguồn chính thức" : "Theo dõi fanpage"}
-                      </span>
-                      <ArrowUpRight />
-                    </a>
+                    <div className={ui.cardFoot}>
+                      <a
+                        href={item.href ?? FANPAGE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={ui.cardAction}
+                      >
+                        <span>
+                          {item.href ? "Xem nguồn chính thức" : "Theo dõi fanpage"}
+                        </span>
+                        <ArrowUpRight />
+                      </a>
+                      <SaveButton
+                        savedKey={`hackathon:${item.id}`}
+                        label={item.title}
+                      />
+                    </div>
                   </article>
                 );
               })}
@@ -305,15 +354,21 @@ export default function Page() {
                       ))}
                     </div>
                   ) : null}
-                  <a
-                    href={item.href ?? FANPAGE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={ui.cardAction}
-                  >
-                    <span>Theo dõi fanpage để nhận thông báo</span>
-                    <ArrowUpRight />
-                  </a>
+                  <div className={ui.cardFoot}>
+                    <a
+                      href={item.href ?? FANPAGE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={ui.cardAction}
+                    >
+                      <span>Theo dõi fanpage để nhận thông báo</span>
+                      <ArrowUpRight />
+                    </a>
+                    <SaveButton
+                      savedKey={`scholarship:${item.id}`}
+                      label={item.title}
+                    />
+                  </div>
                 </article>
               ))}
             </div>
@@ -362,15 +417,18 @@ export default function Page() {
                       ))}
                     </div>
                   ) : null}
-                  <a
-                    href={item.href ?? FANPAGE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={ui.cardAction}
-                  >
-                    <span>Theo dõi fanpage để nhận thông báo</span>
-                    <ArrowUpRight />
-                  </a>
+                  <div className={ui.cardFoot}>
+                    <a
+                      href={item.href ?? FANPAGE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={ui.cardAction}
+                    >
+                      <span>Theo dõi fanpage để nhận thông báo</span>
+                      <ArrowUpRight />
+                    </a>
+                    <SaveButton savedKey={`job:${item.id}`} label={item.title} />
+                  </div>
                 </article>
               ))}
             </div>

@@ -1,0 +1,33 @@
+.openPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.windowBox {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.windowLabel {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--blue-700);
+}
+
+.windowValue {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.timezone {
+  color: var(--muted);
+  font-size: 0.85rem;
+}

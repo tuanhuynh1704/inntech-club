@@ -535,6 +535,19 @@
   transition: transform 0.2s ease;
 }
 
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.cardFoot .cardAction {
+  margin-top: 0;
+}
+
 /* =========================
    Chips & badges
    ========================= */

@@ -1,9 +1,29 @@
 import type { FilterItem } from "./types";
 
+/**
+ * Ngày giờ lịch chỉ đến từ dữ liệu có cấu trúc; không suy ra từ `dateLabel`.
+ * Mọi mốc giờ đều diễn giải theo Asia/Ho_Chi_Minh.
+ */
+export type CalDate =
+  | { kind: "all-day"; date: string }
+  | {
+      kind: "timed";
+      start: string;
+      end?: string;
+      timezone: "Asia/Ho_Chi_Minh";
+    }
+  | { kind: "deadline"; at: string; timezone: "Asia/Ho_Chi_Minh" };
+
 export type OpportunityItem = FilterItem & {
   status: "past" | "upcoming" | "sample";
   dateLabel?: string;
   result?: string;
+  /** Chỉ dùng khi dữ liệu có ngày giờ xác nhận. */
+  calDate?: CalDate;
+  /** Điều kiện để mục xuất hiện trong feed RSS. */
+  feedPublication?: "published";
+  /** RFC3339; bắt buộc khi `feedPublication === "published"`. */
+  feedPublishedAt?: string;
 };
 
 const FANPAGE_URL = "https://www.facebook.com/inntechclub";

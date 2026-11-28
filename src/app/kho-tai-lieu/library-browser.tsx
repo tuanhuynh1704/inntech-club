@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 
 import { BookOpen, ExternalLink } from "@/components/icons";
+import SaveButton from "@/components/saved/save-button";
 import {
   DOC_TYPE_LABELS,
   DOC_TYPE_TILE_LABELS,
@@ -418,6 +419,10 @@ export default function LibraryBrowser({
                         >
                           <ExternalLink />
                         </a>
+                        <SaveButton
+                          savedKey={`drive:${doc.id}`}
+                          label={doc.title}
+                        />
                       </div>
                     </article>
                   );

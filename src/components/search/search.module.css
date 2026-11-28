@@ -1,0 +1,380 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: start center;
+  padding: clamp(16px, 8vh, 96px) 16px 24px;
+  background: rgba(4, 10, 38, 0.58);
+  backdrop-filter: blur(6px);
+}
+
+.dialog {
+  width: min(680px, 100%);
+  max-height: min(76vh, 720px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line, #dfe6f5);
+  border-radius: 24px;
+  background: var(--white, #ffffff);
+  box-shadow: var(--shadow-md, 0 24px 60px rgba(8, 18, 46, 0.1));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line, #dfe6f5);
+}
+
+.searchIcon {
+  width: 18px;
+  height: 18px;
+  color: var(--muted, #5b6785);
+  flex-shrink: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink, #08122e);
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--muted, #5b6785);
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line, #dfe6f5);
+  border-radius: 999px;
+  background: var(--white, #ffffff);
+  color: var(--muted, #5b6785);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--ink, #08122e);
+}
+
+.close:focus-visible,
+.option:focus-visible,
+.retry:focus-visible,
+.links a:focus-visible {
+  outline: 2px solid var(--blue-500, #2f6bff);
+  outline-offset: 2px;
+}
+
+.body {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px;
+  overscroll-behavior: contain;
+}
+
+.hint {
+  padding: 6px 12px 10px;
+  color: var(--muted, #5b6785);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.group {
+  padding: 4px 0 10px;
+}
+
+.groupLabel {
+  padding: 6px 12px;
+  color: var(--muted, #5b6785);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.optionRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 14px;
+}
+
+.optionRow .option {
+  flex: 1 1 auto;
+  width: auto;
+  /* Cho phép option co lại trong row flex; nếu thiếu, min-content của nút
+     Lưu + kind badge đẩy SaveButton ra ngoài dialog ở màn hình hẹp. */
+  min-width: 0;
+}
+
+.optionSave {
+  flex-shrink: 0;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink, #08122e);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.option[data-active="true"] {
+  background: var(--surface-strong, #eef3ff);
+}
+
+.option:hover {
+  background: var(--surface, #f5f8ff);
+}
+
+.optionMain {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.optionTitle {
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.optionDesc {
+  overflow: hidden;
+  color: var(--muted, #5b6785);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.optionKind {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface, #f5f8ff);
+  color: var(--muted, #5b6785);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 22px 14px 12px;
+  text-align: center;
+}
+
+.empty strong {
+  display: block;
+  font-size: 0.96rem;
+}
+
+.empty span {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted, #5b6785);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--line, #dfe6f5);
+}
+
+.kbd {
+  display: inline-flex;
+  gap: 6px;
+  color: var(--muted, #5b6785);
+  font-size: 0.72rem;
+}
+
+.kbd kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--line, #dfe6f5);
+  border-radius: 6px;
+  background: var(--surface, #f5f8ff);
+  font: inherit;
+  font-size: 0.7rem;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.links a,
+.retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line, #dfe6f5);
+  border-radius: 999px;
+  background: var(--white, #ffffff);
+  color: var(--ink, #08122e);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.links a:hover,
+.retry:hover {
+  border-color: var(--blue-500, #2f6bff);
+  color: var(--blue-700, #1638a8);
+}
+
+.loading {
+  padding: 24px;
+  color: var(--muted, #5b6785);
+  font-size: 0.88rem;
+}
+
+.error {
+  padding: 20px;
+  text-align: center;
+}
+
+.error p {
+  color: var(--muted, #5b6785);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media (max-width: 760px) {
+  .overlay {
+    padding: 0;
+    place-items: stretch;
+  }
+
+  .dialog {
+    width: 100%;
+    max-height: 100dvh;
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .body {
+    padding: 4px 6px 12px;
+    overflow-x: hidden;
+  }
+
+  /* Màn hình hẹp: thu gọn nút Lưu để luôn nằm trọn trong dialog, vẫn giữ
+     min-height 44px của SaveButton. */
+  .optionRow {
+    gap: 4px;
+    max-width: 100%;
+  }
+
+  .optionRow .option {
+    padding: 8px 6px;
+    gap: 6px;
+  }
+
+  .optionTitle {
+    font-size: 0.88rem;
+  }
+
+  .optionDesc {
+    font-size: 0.78rem;
+  }
+
+  .optionKind {
+    padding: 2px 6px;
+    font-size: 0.64rem;
+    max-width: 76px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .optionSave {
+    padding: 0 8px !important;
+    font-size: 0.76rem !important;
+    min-width: 0 !important;
+    flex-shrink: 0;
+  }
+
+  .foot {
+    position: sticky;
+    bottom: 0;
+    background: var(--white, #ffffff);
+  }
+}
+
+@media (max-width: 480px) {
+  .optionKind {
+    display: none;
+  }
+
+  .optionSave {
+    padding: 0 6px !important;
+    font-size: 0.72rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    backdrop-filter: none;
+  }
+}

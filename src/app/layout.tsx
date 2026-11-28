@@ -5,6 +5,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
+import { HOME_DESCRIPTION, HOME_TITLE, ogImage } from "@/data/metadata";
+import { siteOrigin } from "@/lib/site";
 import "./globals.css";
 
 const beVietnam = Be_Vietnam_Pro({
@@ -15,12 +17,12 @@ const beVietnam = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
   title: {
-    default: "INNTECH CLUB — Câu lạc bộ Công nghệ và Sáng tạo NTTU",
+    default: HOME_TITLE,
     template: "%s | INNTECH CLUB",
   },
-  description:
-    "INNTECH CLUB là cộng đồng học thuật – khởi nghiệp của sinh viên Trường Đại học Nguyễn Tất Thành, kết nối công nghệ, tri thức và nguồn lực để thúc đẩy đổi mới sáng tạo.",
+  description: HOME_DESCRIPTION,
   keywords: [
     "INNTECH CLUB",
     "NTTU",
@@ -33,18 +35,20 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "INNTECH CLUB" }],
   openGraph: {
-    title: "INNTECH CLUB — Câu lạc bộ Công nghệ và Sáng tạo NTTU",
+    title: HOME_TITLE,
     description:
       "Kết nối sinh viên, tri thức và nguồn lực để thúc đẩy đổi mới sáng tạo. INNOVATE • CONNECT • INSPIRE.",
     type: "website",
     locale: "vi_VN",
     siteName: "INNTECH CLUB",
+    images: [ogImage()],
   },
   twitter: {
     card: "summary_large_image",
-    title: "INNTECH CLUB — Câu lạc bộ Công nghệ và Sáng tạo NTTU",
+    title: HOME_TITLE,
     description:
       "Kết nối sinh viên, tri thức và nguồn lực để thúc đẩy đổi mới sáng tạo. INNOVATE • CONNECT • INSPIRE.",
+    images: [ogImage().url],
   },
 };
 

@@ -356,7 +356,17 @@ if (pkg) {
     }
   }
 
-  const verifyScript = pkg.scripts && pkg.scripts.verify;
+  let verifyScript = pkg.scripts && pkg.scripts.verify;
+  /* scripts.verify có thể gọi runner aggregate; khi đó kiểm tra runner thật
+     sự liệt kê script này (không nới guard, chỉ đổi nơi đọc danh sách). */
+  const runnerFile = path.join(ROOT, "tests", "verify-all.js");
+  if (
+    verifyScript &&
+    verifyScript.includes("verify-all.js") &&
+    fs.existsSync(runnerFile)
+  ) {
+    verifyScript += "\n" + fs.readFileSync(runnerFile, "utf8");
+  }
   if (!verifyScript || !verifyScript.includes("verify-reveal.js")) {
     warn("[package] scripts.verify does not run verify-reveal.js");
   }
